@@ -4,7 +4,7 @@ import json
 import pandas as pd
 ROOT=Path(__file__).resolve().parent
 def model():
-    def read(name): return pd.read_csv(ROOT/'data'/f'{name}.csv')
+    def read(name): return pd.read_csv(ROOT/f'{name}.csv')
     b,c,p,g=map(read,['monthly_bills','customers','plans','cities'])
     assert b.InvoiceID.is_unique and not b.duplicated(['CustomerID','BillMonth']).any()
     c=c.merge(g[['City','Region']],on='City',how='left',validate='many_to_one')

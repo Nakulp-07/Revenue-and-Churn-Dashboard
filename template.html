@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zephyrlink Fibre | Revenue & retention</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f7;color:#132b43;font:14px Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1500px;margin:auto;padding:20px 3%}header,footer,.heading{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:17px}.brand{display:flex;align-items:center;gap:14px}svg.logo{width:45px;height:45px}small,.note,footer{color:#526a7e;font-size:13px;line-height:1.45}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.7px}h2{font-size:17px;letter-spacing:-.25px}.eyebrow{font-size:11px;letter-spacing:1.75px;font-weight:bold;color:#00796f;margin-bottom:4px}.identity{text-align:right;font-weight:bold}.identity small{display:block;font-weight:400}
+.filters,.metrics,.grid{display:grid;gap:14px;margin-bottom:14px}.filters{grid-template-columns:1fr 1fr 1.25fr 1.25fr auto;align-items:end;background:#142e48;padding:13px 18px;border-radius:13px}label{color:#e5f0f9;font-size:12px;font-weight:bold}select,button{width:100%;height:36px;border-radius:6px;padding:0 10px;border:1px solid #dce6ee;font:14px Arial;background:white;color:#102b46;cursor:pointer}select{margin-top:5px}button{background:#23435f;color:white;border-color:#57768d;padding:0 18px}button:hover{background:#355b79}select:focus,button:focus{outline:3px solid #5ddaca}
+.metrics{grid-template-columns:repeat(4,1fr)}article{min-width:0;background:white;border-radius:12px;border:1px solid #dce5eb;padding:16px 18px;box-shadow:0 2px 4px #173e5105}.metrics article:first-child{background:#075e59;color:white;border-color:#075e59}.metrics article:first-child small{color:#d1f4ec}.metrics article span{font-weight:bold;font-size:14px}.metrics b{display:block;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.7px;margin:7px 0 3px}.metrics article:nth-child(3) b{color:#b34829}.trend{margin-bottom:14px;padding-bottom:7px}.grid{grid-template-columns:repeat(3,1fr)}.bars{margin-top:12px}.row{display:grid;grid-template-columns:87px 1fr 90px;align-items:center;gap:8px;font-size:13px;min-height:27px}.row b{text-align:right}.row i{display:block;height:9px;background:#eaf0f3;border-radius:2px}.row em{display:block;height:100%;background:#088478;border-radius:2px}.row span{overflow-wrap:anywhere}.risk em{background:#ca603d}.risk .row{min-height:39px}.risk .row b small{display:block;font-size:11px;font-weight:400}.chip{background:#e1f3ee;color:#076758;border-radius:7px;font-weight:bold;padding:7px 10px;font-size:13px}
+#plot svg{display:block;width:100%}#plot{position:relative}#tip{position:absolute;pointer-events:none;background:#142e48;color:white;padding:8px;border-radius:5px;font-size:13px;top:7px}footer{border-top:1px solid #cedae3;padding-top:10px;font-size:12px}footer b{white-space:nowrap}.dot{color:#08736c}#plot circle:focus{outline:none;stroke:#142e48;stroke-width:4px}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr 1fr}.filters button{grid-column:span 2}.row{grid-template-columns:110px 1fr 100px}.grid article{padding:19px}.heading{flex-wrap:wrap}}
+@media(max-width:610px){main{padding:15px 10px}header,footer{align-items:start;flex-direction:column}.identity{text-align:left;font-size:12px}.identity small{display:inline;margin-left:6px;font-size:11px}.filters,.metrics,.grid{gap:8px}.filters,article{padding:11px}.metrics b{font-size:clamp(16px,5vw,22px)}.metrics article span{font-size:12px}h1{font-size:21px}small{font-size:12px}.row{grid-template-columns:85px 1fr 85px}.grid article{padding:14px}select{font-size:13px;padding:0 4px}label{min-width:0}}
+#cities .row{grid-template-columns:116px 1fr 84px} </style>
+<main>
+<header><div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#142e48"/><path d="M10 13H36L12 35H38" stroke="#60dfc5" stroke-width="4" fill="none"/><circle cx="37" cy="13" r="4" fill="white"/></svg><div><div class="eyebrow">ZEPHYRLINK FIBRE</div><h1>Revenue &amp; retention</h1></div></div><div class="identity">Nakul Jitendra Patil<small>Workora Data Analytics Task 5</small></div></header>
+<section class="filters"><label>From<select id="start"></select></label><label>Through<select id="end"></select></label><label>Region<select id="region"></select></label><label>Plan category<select id="category"></select></label><button id="reset">Reset filters</button></section>
+<section class="metrics" aria-live="polite"></section>
+<article class="trend"><div class="heading"><div><h2>Monthly billed revenue</h2><small id="period"></small></div><span class="chip" id="change"></span></div><div id="plot"></div></article>
+<section class="grid">
+<article><h2>Revenue by region</h2><small>Amount billed (₹)</small><div class="bars" id="regions"></div></article>
+<article class="risk"><h2>Churn by plan category</h2><small>Share of billed customers who left</small><div class="bars" id="plans"></div></article>
+<article><h2>Top cities by revenue</h2><small>Up to five cities · Amount billed (₹)</small><div class="bars" id="cities"></div></article>
+</section>
+<footer><span>Revenue is billed, not cash received. Active users include anyone billed in the final month, even if they left that month. Ticket size is the mean bill.</span><b class="dot">Simulated data</b></footer></main>
+<script>
+const db=__DATA__;
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-IN'),rupee=n=>'₹'+fmt(n),pct=n=>n.toFixed(2)+'%',months=db.BillMonth.map(x=>new Date(x+'-01T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}));
+function setup(id,arr,all){if(all)el(id).add(new Option(all,-1));arr.forEach((s,i)=>el(id).add(new Option(s,i)));el(id).onchange=()=>{if(+el('start').value>+el('end').value)el(id=='start'?'end':'start').value=el(id).value;render()}}
+setup('start',months);setup('end',months);setup('region',db.Region,'All regions');setup('category',db.PlanCategory,'All categories');
+function reset(){el('start').value=0;el('end').value=months.length-1;el('region').value=el('category').value=-1;render()}
+el('reset').onclick=reset;
+function bars(id,rows){
+ rows.sort((a,b)=>b[1]-a[1]);const max=rows[0]?.[1]||1;
+ el(id).innerHTML=rows.slice(0,id=='cities'?5:rows.length).map(([key,value,desc])=>'<div class="row"><span>'+key+'</span><i><em style="width:'+100*value/max+'%"></em></i><b>'+desc+'</b></div>').join('')
+}
+function line(values,first){
+ const box=el('plot'),w=box.clientWidth||900,h=w<600?205:173,m=values.length,dx=(w-100)/Math.max(1,m-1),x=i=>m==1?w/2:64+i*dx;
+ const step=Math.pow(10,Math.floor(Math.log10(Math.max(...values)/4))),max=4*step*Math.ceil(Math.max(...values)/4/step),y=v=>h-30-v/max*(h-49);
+ let svg='<svg role="img" aria-label="Monthly revenue in rupees" viewBox="0 0 '+w+' '+h+'" font-family="Arial" font-size="12" fill="#50667a"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#8bdbcc" stop-opacity=".55"/><stop offset="1" stop-color="#8bdbcc" stop-opacity=".03"/></linearGradient></defs>';
+ for(let j=0;j<=4;j++){let v=max*j/4,yy=y(v);svg+='<path stroke="#dfe9ee" d="M60 '+yy+'H'+(w-16)+'"/><text x="52" y="'+(yy+4)+'" text-anchor="end">'+(v>=100000?'₹'+ +(v/100000).toFixed(2)+'L':v>=1000?'₹'+v/1000+'k':rupee(v))+'</text>'}
+ const path=values.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
+ svg+='<path d="'+path+' L'+x(m-1)+' '+y(0)+' H'+x(0)+'Z" fill="url(#shade)"/><path d="'+path+'" fill="none" stroke="#008478" stroke-width="3"/>';
+ values.forEach((v,i)=>{if(i===m-1||i===0||((i%Math.ceil(58/dx))===0&&(m-1-i)*dx>45))svg+='<text x="'+x(i)+'" y="'+(h-7)+'" text-anchor="middle">'+months[first+i].slice(0,3)+'</text>';
+ svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="#008478" stroke="white" stroke-width="2" tabindex="0" aria-label="'+months[first+i]+' '+rupee(v)+'"/>'})
+ box.innerHTML=svg+'</svg><div id="tip" hidden></div>';
+ box.querySelectorAll('circle').forEach((c,i)=>{c.onmouseenter=c.onfocus=c.onclick=()=>{let t=el('tip');t.textContent=months[first+i]+' · '+rupee(values[i]);t.hidden=false;t.style.left=Math.max(0,Math.min(w-t.offsetWidth,x(i)-t.offsetWidth/2))+'px'};c.onmouseleave=c.onblur=()=>el('tip').hidden=true})
+}
+function render(){
+ const [a,b,r,p]=['start','end','region','category'].map(id=>+el(id).value);
+ let revenue=0,bills=0,users=new Set(),active=new Set(),leavers=new Set(),monthly=Array(b-a+1).fill(0),regions={},cities={},plans={};
+ for(const [month,reg,cat,city,user,amount,left] of db.rows){
+  if(month<a||month>b||r>=0&&reg!=r||p>=0&&cat!=p)continue;
+  revenue+=amount;bills++;users.add(user);if(month===b)active.add(user);if(left)leavers.add(user);
+  monthly[month-a]+=amount;regions[reg]=(regions[reg]||0)+amount;cities[city]=(cities[city]||0)+amount;
+  const g=plans[cat]??={users:new Set(),lost:new Set()};g.users.add(user);if(left)g.lost.add(user)
+ }
+ const cards=[['Total revenue',rupee(revenue),fmt(bills)+' bills'],['Active users',fmt(active.size),'Billed in '+months[b]],['Churn %',pct(100*leavers.size/users.size),fmt(leavers.size)+' of '+fmt(users.size)+' billed customers'],['Avg ticket size','₹'+(revenue/bills).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),'Per invoice']];
+ document.querySelector('.metrics').innerHTML=cards.map(([label,num,detail])=>'<article><span>'+label+'</span><b>'+(bills?num:'—')+'</b><small>'+(bills?detail:'No matching bills')+'</small></article>').join('');
+ el('period').textContent=months[a]+(a==b?'':' – '+months[b])+' · '+el('region').selectedOptions[0].text+' · '+el('category').selectedOptions[0].text+' · ₹ L = lakh, k = thousand';
+ if(!bills){['regions','cities','plans','change','plot'].forEach(id=>el(id).textContent='');return}
+ const change=100*(monthly.at(-1)/monthly[0]-1);
+ el('change').textContent=a===b?rupee(revenue):(change>=0?'+':'')+change.toFixed(1)+'% first to last month';
+ line(monthly,a);
+ for(const [id,group,labels] of [['regions',regions,db.Region],['cities',cities,db.City]])bars(id,Object.entries(group).map(([i,v])=>[labels[i],v,rupee(v)]));
+ bars('plans',Object.entries(plans).map(([i,g])=>{let v=100*g.lost.size/g.users.size;return [db.PlanCategory[i],v,pct(v)+'<small>'+fmt(g.lost.size)+' / '+fmt(g.users.size)+'</small>']}))
+}
+reset();window.addEventListener('resize',render)
+</script></html>
